@@ -1,7 +1,7 @@
 data "aws_ami" "amazon_linux" {
   most_recent = true
 
-  owners = ["458917838295"]
+  owners = ["137112412989"]
 
   filter {
     name = "name"
