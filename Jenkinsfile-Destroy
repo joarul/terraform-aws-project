@@ -1,0 +1,58 @@
+
+pipeline {
+
+    agent any
+
+    options {
+        timeout(time: 20, unit: 'MINUTES')
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Terraform Init') {
+            steps {
+                sh 'terraform init'
+            }
+        }
+
+        stage('Terraform Validate') {
+            steps {
+                sh 'terraform validate'
+            }
+        }
+
+        stage('Destroy Plan') {
+            steps {
+                sh 'terraform plan -destroy'
+            }
+        }
+
+        stage('Manual Approval') {
+            steps {
+                input message: 'Are you sure you want to DESTROY the EC2 instance?'
+            }
+        }
+
+        stage('Terraform Destroy') {
+            steps {
+                sh 'terraform destroy -auto-approve'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'EC2 instance destroyed successfully!'
+        }
+
+        failure {
+            echo 'Destroy pipeline failed. Check Console Output.'
+        }
+    }
+}
